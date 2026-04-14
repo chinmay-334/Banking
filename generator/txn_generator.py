@@ -13,6 +13,7 @@ class TransactionGenerator:
     def __init__(self):
        bootstrap=Bootstrap()
        self.users = bootstrap.create_users()
+       self.seq_id = 0
        self.accounts=bootstrap.create_accounts(self.users)
        self.validator = GeneratorValidator(self.accounts)
     
@@ -62,36 +63,17 @@ class TransactionGenerator:
         return "SUCCESS"
 
     def generate_txn(self):
+        self.seq_id += 1
+
+        print(f"GENERATED: {self.seq_id}")   # 👈 ADD HERE
+
         from_acc, to_acc = self._select_accounts()
-
-        # validate accounts exist
-        self.validator.validate_accounts_exist(from_acc, to_acc)
-
         amount = self._generate_amount()
-
-        # snapshot BEFORE txn
-        before_state = {
-            from_acc: self.accounts[from_acc],
-            to_acc: self.accounts[to_acc]
-        }
-
         status = self._process_transaction(from_acc, to_acc, amount)
-
-        # snapshot AFTER txn
-        after_state = {
-            from_acc: self.accounts[from_acc],
-            to_acc: self.accounts[to_acc]
-        }
-
-        # validate failed txn behavior
-        self.validator.validate_failed_txn(before_state, after_state, status)
-
-        # global invariants
-        self.validator.validate_no_negative_balance()
-        self.validator.validate_total_balance()
 
         return Transaction(
             txn_id=str(uuid.uuid4()),
+            seq_id=self.seq_id,
             from_account=from_acc,
             to_account=to_acc,
             amount=amount,

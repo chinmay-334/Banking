@@ -17,4 +17,4 @@ def insert_transaction(txn):
     #print(cur.fetchone())
     conn.commit()
     cur.close()
-    conn.close()
+    conn.close() # Ensure connection is closed after operation
