@@ -1,0 +1,4 @@
+kafka:
+  bootstrap_servers: "localhost:9092"
+  topic: "bank_transactions"
+  group_id: "bank_consumer_group"
